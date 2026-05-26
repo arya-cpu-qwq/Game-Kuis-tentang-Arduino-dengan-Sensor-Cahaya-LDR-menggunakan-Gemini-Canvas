@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino LDR Quest - Game Kuis Tebak Gambar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+        }
+        .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header / Navbar Statis -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-indigo-500/20 sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white animate-pulse">
+                    <i class="fa-solid fa-microchip text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-game text-lg md:text-xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400 tracking-wide">ARDUINO LDR QUEST</h1>
+                    <p class="text-[10px] text-slate-400">Belajar Sensor Cahaya & LED</p>
+                </div>
+            </div>
+            
+            <!-- Dashboard Info (Hanya tampil jika sudah login) -->
+            <div id="playerStats" class="hidden flex items-center gap-3 md:gap-5 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+                <div class="text-right">
+                    <p id="statName" class="text-xs font-bold text-cyan-300 truncate max-w-[100px]"></p>
+                    <p id="statClass" class="text-[9px] text-slate-400"></p>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-700"></div>
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-amber-400 animate-bounce"></i>
+                    <span id="statXp" class="font-game text-sm text-amber-300 font-bold">0 XP</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex items-center justify-center p-4 max-w-4xl mx-auto w-full">
+
+        <!-- LAYER 1: HALAMAN WELCOME & INFO -->
+        <section id="screenWelcome" class="w-full bg-slate-900/60 border-2 border-indigo-500/30 rounded-3xl p-6 md:p-10 shadow-2xl backdrop-blur-lg flex flex-col items-center text-center gap-6">
+            <div class="relative w-28 h-28 flex items-center justify-center bg-indigo-600/20 rounded-full border-2 border-indigo-400/50 mb-2">
+                <i class="fa-solid fa-gamepad text-5xl text-indigo-400"></i>
+                <div class="absolute -top-1 -right-1 bg-amber-500 text-slate-900 font-bold text-xs px-2.5 py-1 rounded-full font-game shadow-lg">NEW</div>
+            </div>
+            
+            <h2 class="font-game text-3xl md:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-cyan-300 to-emerald-300">Selamat Datang, Challenger!</h2>
+            
+            <p class="text-slate-300 text-sm md:text-base max-w-xl leading-relaxed">
+                Siapkah kamu menaklukkan tantangan mikrokontroler? Game kuis interaktif ini dirancang khusus dari materi praktikum <span class="text-cyan-400 font-semibold">Simulasi Arduino & Sensor LDR</span> menggunakan Wokwi.
+            </p>
+
+            <!-- Card Info Game -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl my-2">
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center">
+                    <i class="fa-solid fa-trophy text-2xl text-amber-400 mb-2"></i>
+                    <h4 class="font-semibold text-sm">7 Misi Spesial</h4>
+                    <p class="text-xs text-slate-400 mt-1">Uji pemahamanmu langkah demi langkah</p>
+                </div>
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center">
+                    <i class="fa-solid fa-layer-group text-2xl text-emerald-400 mb-2"></i>
+                    <h4 class="font-semibold text-sm">35 Total Soal</h4>
+                    <p class="text-xs text-slate-400 mt-1">Setiap misi berisi 5 kuis tebak gambar</p>
+                </div>
+                <div class="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-4 flex flex-col items-center">
+                    <i class="fa-solid fa-star text-2xl text-cyan-400 mb-2"></i>
+                    <h4 class="font-semibold text-sm">Sistem Poin XP</h4>
+                    <p class="text-xs text-slate-400 mt-1">Dapatkan XP penuh di setiap jawaban benar</p>
+                </div>
+            </div>
+
+            <button onclick="changeScreen('screenWelcome', 'screenRegister')" class="group relative px-8 py-4 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 rounded-2xl font-game text-lg tracking-wide text-white shadow-xl transition-all transform hover:scale-105 active:scale-95 duration-200 mt-4 overflow-hidden">
+                <span class="relative z-10 flex items-center gap-2">
+                    Mulai Petualangan <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                </span>
+                <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            </button>
+        </section>
+
+        <!-- LAYER 2: FORM INPUT DATA (NAMA & KELAS) -->
+        <section id="screenRegister" class="hidden w-full max-w-md bg-slate-900/60 border-2 border-indigo-500/30 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur-lg flex flex-col gap-6">
+            <div class="text-center">
+                <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full uppercase tracking-wider">Langkah Terakhir</span>
+                <h3 class="font-game text-2xl mt-3 text-white">Siapa Namamu?</h3>
+                <p class="text-slate-400 text-xs mt-1">Isi identitas diri kamu untuk papan skor akhir</p>
+            </div>
+
+            <form id="registerForm" onsubmit="handleRegister(event)" class="flex flex-col gap-5">
+                <div>
+                    <label for="inputName" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Nama Lengkap</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="inputName" required placeholder="Masukkan nama lengkapmu..." class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder-slate-500 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputClass" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Kelas / Tingkat</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </span>
+                        <input type="text" id="inputClass" required placeholder="Contoh: XI TAV 1 / XII RPL" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder-slate-500 transition-all">
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/40 border border-indigo-900/60 rounded-xl p-3 flex items-start gap-2.5 text-xs text-indigo-300">
+                    <i class="fa-solid fa-circle-info mt-0.5 text-indigo-400"></i>
+                    <p>Nama dan kelas ini nantinya akan dicantumkan secara otomatis pada isi draf email pelaporan tugas praktikum kamu.</p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-game rounded-xl shadow-lg transition-all duration-150 flex justify-center items-center gap-2">
+                    Masuk ke Game <i class="fa-solid fa-rocket"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- LAYER 3: PEMILIHAN MISI (MISSION MAP) -->
+        <section id="screenMissionMap" class="hidden w-full flex flex-col gap-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-900/50 p-5 rounded-2xl border border-slate-800 backdrop-blur">
+                <div>
+                    <h3 class="font-game text-xl text-white">Peta Misi Pembelajaran</h3>
+                    <p class="text-slate-400 text-xs mt-0.5">Selesaikan setiap misi untuk mengumpulkan total XP tertinggi!</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs bg-indigo-500/10 border border-indigo-500/20 px-3 py-1.5 rounded-lg text-indigo-300">
+                    <i class="fa-solid fa-check-double text-indigo-400"></i>
+                    <span id="completedMissionsCount">0 / 7 Misi Selesai</span>
+                </div>
+            </div>
+
+            <!-- List Misi Card -->
+            <div id="missionGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Misi-misi akan dirender secara dinamis lewat JS -->
+            </div>
+        </section>
+
+        <!-- LAYER 4: SCREEN PLAY / GAMEPLAY KUIS -->
+        <section id="screenPlay" class="hidden w-full bg-slate-900/60 border-2 border-indigo-500/30 rounded-3xl p-4 md:p-6 shadow-2xl backdrop-blur-lg flex flex-col gap-5">
+            <!-- Progress & Status Kuis -->
+            <div class="flex justify-between items-center bg-slate-800/40 px-3 py-2 rounded-xl border border-slate-700/50">
+                <button onclick="quitToMap()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Peta
+                </button>
+                <div class="text-right text-xs">
+                    <span class="text-slate-400">Misi <span id="quizMissionNumber" class="text-indigo-400 font-bold">1</span>:</span>
+                    <span id="quizMissionName" class="text-slate-200 font-semibold truncate max-w-[150px] inline-block align-bottom">Nama Misi</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar Soal -->
+            <div class="w-full">
+                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>Kemajuan Kuis</span>
+                    <span id="quizProgressText">Soal 1 dari 5</span>
+                </div>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700/50">
+                    <div id="quizProgressBar" class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-full transition-all duration-300" style="width: 20%;"></div>
+                </div>
+            </div>
+
+            <!-- Area Pertanyaan (Flex/Grid) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+                
+                <!-- SISI KIRI: Gambar SVG Interaktif (Kuis Tebak Gambar) -->
+                <div class="md:col-span-5 flex flex-col justify-center items-center bg-slate-950 rounded-2xl p-4 border border-slate-800/80 min-h-[220px] shadow-inner relative overflow-hidden">
+                    <div class="absolute top-2 left-2 bg-slate-900/80 text-[10px] text-indigo-400 font-bold px-2 py-0.5 rounded border border-slate-700 uppercase tracking-widest">
+                        Gambar Soal
+                    </div>
+                    <!-- Kontainer SVG Dinamis -->
+                    <div id="svgContainer" class="w-full h-full flex justify-center items-center">
+                        <!-- SVG disisipkan dinamis oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- SISI KANAN: Detail Soal & Jawaban -->
+                <div class="md:col-span-7 flex flex-col justify-between gap-4">
+                    <div class="bg-slate-800/20 p-4 rounded-xl border border-slate-800">
+                        <span class="text-[10px] text-amber-400 font-bold tracking-wider uppercase bg-amber-400/10 px-2.5 py-0.5 rounded-full" id="quizQuestionTag">Tebak Gambar</span>
+                        <h4 id="quizQuestionText" class="text-sm md:text-base font-semibold mt-2 text-white leading-relaxed">
+                            Berdasarkan gambar simulasi di samping, apa fungsi dari bagian sirkuit yang berwarna hijau?
+                        </h4>
+                    </div>
+
+                    <!-- Pilihan Jawaban (A, B, C, D) -->
+                    <div class="flex flex-col gap-2.5" id="quizAnswersContainer">
+                        <!-- Pilihan tombol akan dirender oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Kuis (Umpan balik setelah menjawab) -->
+            <div id="quizFeedback" class="hidden p-4 rounded-xl border transition-all duration-200">
+                <!-- Konten dinamis feedback -->
+            </div>
+        </section>
+
+        <!-- LAYER 5: SCREEN MISI SELESAI (MISSION CLEAR) -->
+        <section id="screenMissionClear" class="hidden w-full max-w-lg bg-slate-900/60 border-2 border-emerald-500/30 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur-lg flex flex-col items-center text-center gap-5">
+            <div class="w-20 h-20 bg-emerald-500/20 rounded-full border border-emerald-500 flex items-center justify-center text-emerald-400 animate-bounce">
+                <i class="fa-solid fa-circle-check text-4xl"></i>
+            </div>
+
+            <div>
+                <span class="text-xs font-bold text-emerald-400 bg-emerald-400/10 px-3 py-1 rounded-full uppercase tracking-wider">Misi Berhasil Selesai</span>
+                <h3 id="clearMissionTitle" class="font-game text-2xl mt-3 text-white">Misi 1 Terselesaikan!</h3>
+                <p class="text-slate-400 text-xs mt-1">Kamu luar biasa! Pemahamanmu terhadap materi semakin mantap.</p>
+            </div>
+
+            <!-- Score / XP Info -->
+            <div class="bg-slate-800/80 rounded-2xl p-4 w-full flex justify-around items-center border border-slate-700">
+                <div class="text-center">
+                    <p class="text-[11px] text-slate-400 uppercase tracking-widest font-semibold">Skor Benar</p>
+                    <p id="clearScore" class="font-game text-2xl text-emerald-400">5 / 5</p>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-700"></div>
+                <div class="text-center">
+                    <p class="text-[11px] text-slate-400 uppercase tracking-widest font-semibold">XP Diperoleh</p>
+                    <p id="clearXp" class="font-game text-2xl text-amber-400">+500 XP</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full">
+                <button onclick="goToMissionMap()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-200 text-sm font-semibold rounded-xl border border-slate-700 transition-colors flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot"></i> Peta Misi
+                </button>
+                <button id="btnNextAction" onclick="nextMissionAction()" class="flex-1 py-3 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white text-sm font-game rounded-xl transition-all shadow-lg flex justify-center items-center gap-2">
+                    Misi Berikutnya <i class="fa-solid fa-forward"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- LAYER 6: SCREEN GAME CLEAR / FINALE -->
+        <section id="screenGameClear" class="hidden w-full max-w-xl bg-slate-900/80 border-2 border-indigo-500/50 rounded-3xl p-6 md:p-8 shadow-2xl backdrop-blur-lg flex flex-col items-center text-center gap-6">
+            <div class="relative">
+                <div class="w-24 h-24 bg-amber-500/10 rounded-full border-2 border-amber-500 flex items-center justify-center text-amber-400 animate-pulse">
+                    <i class="fa-solid fa-crown text-5xl"></i>
+                </div>
+                <i class="fa-solid fa-star text-lg text-yellow-400 absolute -top-1 -left-1 animate-bounce"></i>
+                <i class="fa-solid fa-star text-lg text-yellow-400 absolute -bottom-1 -right-1 animate-bounce" style="animation-delay: 0.3s"></i>
+            </div>
+
+            <div>
+                <span class="text-xs font-bold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full uppercase tracking-wider">Master of Arduino LDR</span>
+                <h3 class="font-game text-2xl md:text-3xl mt-3 text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500">Selamat! Petualangan Selesai!</h3>
+                <p class="text-slate-300 text-xs md:text-sm mt-2 max-w-md">
+                    Hebat sekali! Kamu telah berhasil menaklukkan seluruh <span class="font-bold text-indigo-400">7 Misi</span> dan memahami cara kerja sistem otomatis sensor cahaya LDR dan LED pada Arduino.
+                </p>
+            </div>
+
+            <!-- Panel Ringkasan Pencapaian -->
+            <div class="bg-slate-800/50 rounded-2xl p-5 w-full border border-slate-700/80 flex flex-col gap-3 text-left">
+                <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-700/50">
+                    <span class="text-slate-400">Nama Lengkap</span>
+                    <span id="finalPlayerName" class="font-bold text-cyan-300">Ahmad Dhani</span>
+                </div>
+                <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-700/50">
+                    <span class="text-slate-400">Kelas</span>
+                    <span id="finalPlayerClass" class="font-bold text-slate-200">XI TAV 1</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Total Akumulasi XP</span>
+                    <span id="finalPlayerXp" class="font-game text-sm text-amber-300 font-bold">3500 XP</span>
+                </div>
+            </div>
+
+            <!-- Petunjuk Pengiriman Email -->
+            <div class="bg-indigo-950/50 border border-indigo-500/20 rounded-2xl p-4 w-full text-left text-xs flex gap-3">
+                <div class="text-indigo-400 text-lg mt-0.5">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-indigo-300 mb-1">Kirim Laporan Nilai & Hasil Tugas</h4>
+                    <p class="text-slate-400 leading-relaxed">
+                        Sesuai modul petunjuk, kamu diminta mengirimkan link project simulasimu ke email pengajar: <strong class="text-slate-200">id.imanda.fachruddin@gmail.com</strong> dengan format subject khusus.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Form pengisi link wokwi -->
+            <div class="w-full flex flex-col gap-2.5">
+                <label class="block text-left text-xs font-semibold uppercase tracking-wider text-slate-400">Masukkan Link Project Wokwi Kamu</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
+                        <i class="fa-solid fa-link"></i>
+                    </span>
+                    <input type="url" id="finalWokwiLink" placeholder="https://wokwi.com/projects/..." class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-slate-500 transition-all">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 w-full">
+                <button onclick="resetGame()" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-200 text-sm font-semibold rounded-xl border border-slate-700 transition-colors flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Main Lagi
+                </button>
+                <button onclick="generateReportEmail()" class="flex-1 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-sm font-game rounded-xl transition-all shadow-lg flex justify-center items-center gap-2">
+                    Kirim Email Tugas <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950/80 border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Game Kuis Arduino LDR. Terinspirasi dari Modul Wokwi Praktikum.</p>
+    </footer>
+
+    <!-- Audio Efek Sintetis (Menggunakan Web Audio API) -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    // Nada tinggi gembira
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3); // C6
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'fail') {
+                    // Nada rendah kecewa
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220.00, audioCtx.currentTime); // A3
+                    osc.frequency.setValueAtTime(146.83, audioCtx.currentTime + 0.15); // D3
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'click') {
+                    // Nada gelembung pendek
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440.00, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880.00, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'clear') {
+                    // Fanfare kemenangan
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+                    osc.frequency.setValueAtTime(329.63, audioCtx.currentTime + 0.1); // E4
+                    osc.frequency.setValueAtTime(392.00, audioCtx.currentTime + 0.2); // G4
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.3); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.4); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.5); // G5
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.6); // C6
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.0);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 1.0);
+                }
+            } catch (e) {
+                console.log("Audio Error context:", e);
+            }
+        }
+    </script>
+
+    <!-- Game Logic & Data -->
+    <script>
+        // Data Utama Pemain
+        const playerData = {
+            name: "",
+            class: "",
+            totalXp: 0,
+            completedMissions: {} // Format: { missionId: true }
+        };
+
+        // Bank Data Kuis: 7 Misi, masing-masing memiliki 5 Soal/Kuis Tebak Gambar
+        const gameMissions = [
+            {
+                id: 1,
+                title: "Misi 1: Komponen & Inisialisasi Pin",
+                desc: "Uji pengetahuanmu mengenai pin hardware Arduino UNO, LED Hijau, LED Biru, dan Sensor Cahaya LDR.",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Pin LED Hijau",
+                        text: "Berdasarkan diagram skematik di samping, ke pin digital berapakah LED Hijau dihubungkan?",
+                        svgType: "circuit-led-green",
+                        answers: ["Pin Digital 10", "Pin Digital 11", "Pin Analog A0", "Pin Ground (GND)"],
+                        correct: 1, // "Pin Digital 11"
+                        explanation: "Sesuai skema di modul dan inisialisasi kode 'int ledHijauPin = 11;', kaki anoda LED Hijau tersambung ke Digital Pin 11."
+                    },
+                    {
+                        tag: "Tebak Gambar - Pin LED Biru",
+                        text: "Ke pin digital manakah kabel biru dari anoda LED Biru tersambung pada Arduino?",
+                        svgType: "circuit-led-blue",
+                        answers: ["Pin Digital 9", "Pin Digital 10", "Pin Digital 11", "Pin Analog A0"],
+                        correct: 1, // "Pin Digital 10"
+                        explanation: "Kabel LED Biru tersambung ke Pin Digital 10, dideklarasikan di kode dengan 'int ledBiruPin = 10;'."
+                    },
+                    {
+                        tag: "Tebak Gambar - Modul Sensor LDR",
+                        text: "LDR dalam rangkaian simulasi ini dipasang pada pin input jenis apa?",
+                        svgType: "circuit-ldr",
+                        answers: ["Digital Pin D3", "Analog Pin A0", "Power Pin 5V", "Ground Pin GND"],
+                        correct: 1, // "Analog Pin A0"
+                        explanation: "Kabel hijau dari kaki AO (Analog Output) modul LDR dihubungkan ke Pin Analog A0 pada Arduino UNO."
+                    },
+                    {
+                        tag: "Tebak Gambar - Komponen Pelindung",
+                        text: "Apa nama komponen kecil bergaris warna-warni yang dipasang sebelum kaki LED pada skema?",
+                        svgType: "resistor",
+                        answers: ["Kapasitor", "Resistor", "Transistor", "Potensiometer"],
+                        correct: 1, // "Resistor"
+                        explanation: "Resistor digunakan sebagai pembatas arus listrik agar LED tidak kelebihan beban dan putus."
+                    },
+                    {
+                        tag: "Tebak Gambar - Hubungan Ground",
+                        text: "Ke manakah kabel hitam dari kaki katoda kedua LED dihubungkan?",
+                        svgType: "circuit-gnd",
+                        answers: ["Pin 5V", "Pin Reset", "Pin GND (Ground)", "Pin AREF"],
+                        correct: 2, // "Pin GND"
+                        explanation: "Kabel hitam sebagai kutub negatif (katoda) LED harus dihubungkan bersama ke Pin GND (Ground) pada Arduino."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Misi 2: Fungsi Setup & Komunikasi Serial",
+                desc: "Pahami fungsi dasar konfigurasi awal di dalam blok program void setup()",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Serial Begin",
+                        text: "Apa kecepatan baud rate yang digunakan pada pemanggilan fungsi 'Serial.begin()'?",
+                        svgType: "code-serial",
+                        answers: ["4800 bps", "9600 bps", "115200 bps", "38400 bps"],
+                        correct: 1, // "9600 bps"
+                        explanation: "Fungsi 'Serial.begin(9600);' berfungsi untuk mengaktifkan komunikasi serial dengan kecepatan 9600 baud rate."
+                    },
+                    {
+                        tag: "Tebak Gambar - Konfigurasi Mode Pin LDR",
+                        text: "Bagaimana cara mendefinisikan pin LDR di dalam fungsi setup()?",
+                        svgType: "code-pinmode-ldr",
+                        answers: ["pinMode(ldrPin, OUTPUT);", "pinMode(ldrPin, INPUT);", "pinMode(ldrPin, INPUT_PULLUP);", "pinMode(ldrPin, HIGH);"],
+                        correct: 1, // "pinMode(ldrPin, INPUT);"
+                        explanation: "LDR berperan sebagai sensor pembaca nilai eksternal, sehingga dikonfigurasi sebagai INPUT."
+                    },
+                    {
+                        tag: "Tebak Gambar - Konfigurasi Mode Pin LED",
+                        text: "Bagaimana konfigurasi mode pin untuk ledHijauPin dan ledBiruPin di void setup()?",
+                        svgType: "code-pinmode-led",
+                        answers: ["Sebagai INPUT", "Sebagai OUTPUT", "Sebagai INPUT_PULLUP", "Tidak perlu dikonfigurasi"],
+                        correct: 1, // "Sebagai OUTPUT"
+                        explanation: "Kedua LED bertindak sebagai aktuator keluaran sinyal, maka diset sebagai 'pinMode(..., OUTPUT);'."
+                    },
+                    {
+                        tag: "Tebak Gambar - Sifat Void Setup",
+                        text: "Berapa kali program di dalam blok kurung kurawal 'void setup()' akan dieksekusi oleh Arduino?",
+                        svgType: "diagram-setup",
+                        answers: ["Satu kali saja saat start", "Terus menerus berulang", "Hanya saat sensor mati", "Tergantung kondisi LDR"],
+                        correct: 0, // "Satu kali saja saat start"
+                        explanation: "Fungsi 'setup()' hanya berjalan tepat satu kali di awal ketika Arduino mendapatkan daya atau di-reset."
+                    },
+                    {
+                        tag: "Tebak Gambar - Fungsi Serial.begin()",
+                        text: "Apa kegunaan utama dari fungsi 'Serial.begin(9600)' di program ini?",
+                        svgType: "diagram-serial-monitor",
+                        answers: ["Menyalakan LED", "Membuka komunikasi dengan Serial Monitor", "Mengaktifkan sensor LDR", "Membatasi arus listrik"],
+                        correct: 1,
+                        explanation: "Serial.begin mengaktifkan komunikasi data antara Arduino dengan komputer agar kita bisa memakai fitur Serial Monitor."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Misi 3: Pembacaan Sensor Analog LDR",
+                desc: "Uji pemahamanmu tentang cara mikrokontroler membaca intensitas cahaya menggunakan fungsi analogRead().",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Fungsi analogRead",
+                        text: "Fungsi apa yang digunakan di dalam loop() untuk membaca nilai tegangan dari sensor LDR?",
+                        svgType: "code-analogread",
+                        answers: ["digitalRead()", "analogRead()", "analogWrite()", "digitalWrite()"],
+                        correct: 1,
+                        explanation: "Fungsi 'analogRead(ldrPin)' digunakan untuk membaca pin analog input (A0) yang terhubung ke LDR."
+                    },
+                    {
+                        tag: "Tebak Gambar - Resolusi ADC",
+                        text: "Berapakah rentang nilai hasil pembacaan analog LDR yang bisa diproses oleh Arduino UNO?",
+                        svgType: "diagram-adc-range",
+                        answers: ["0 s.d. 255", "0 s.d. 1023", "0 s.d. 5000", "0 s.d. 100"],
+                        correct: 1, // "0 s.d. 1023"
+                        explanation: "Arduino UNO memiliki ADC 10-bit yang menerjemahkan tegangan 0-5V menjadi nilai digital berkisar antara 0 hingga 1023."
+                    },
+                    {
+                        tag: "Tebak Gambar - Korelasi Terang",
+                        text: "Berdasarkan penjelasan modul, pembacaan nilai LDR yang bernilai mendekati '0' melambangkan kondisi cahaya yang...",
+                        svgType: "diagram-sun",
+                        answers: ["Sangat Gelap", "Remang-Remang", "Sangat Terang", "Mendung"],
+                        correct: 2, // "Sangat Terang"
+                        explanation: "Di modul tertulis: '0 -> sangat terang', sedangkan semakin besar nilainya mendekati 1023 mengartikan kondisi semakin gelap."
+                    },
+                    {
+                        tag: "Tebak Gambar - Korelasi Gelap",
+                        text: "Sebaliknya, jika nilai LDR mendekati angka '1023', kondisi fisik di sekitar sensor adalah...",
+                        svgType: "diagram-moon",
+                        answers: ["Sangat Terang", "Sangat Gelap", "Lampu Menyala", "Siang Hari"],
+                        correct: 1, // "Sangat Gelap"
+                        explanation: "Nilai maksimal ADC (1023) menunjukkan hambatan LDR sangat tinggi akibat ketiadaan cahaya (Sangat Gelap)."
+                    },
+                    {
+                        tag: "Tebak Gambar - Penyimpan Nilai",
+                        text: "Variabel bertipe data apa yang digunakan untuk menampung data hasil bacaan sensor LDR?",
+                        svgType: "code-variable",
+                        answers: ["float", "char", "int (integer)", "boolean"],
+                        correct: 2, // "int"
+                        explanation: "Data disimpan dalam variabel 'int ldrStatus' karena nilai ADC 0-1023 adalah bilangan bulat (integer)."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Misi 4: Logika Kondisi Gelap",
+                desc: "Uji analisis logika 'if' di saat LDR berada pada kondisi gelap (nilai > 600).",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Syarat Logika Gelap",
+                        text: "Berapakah batas nilai LDR (ldrStatus) agar program menganggap lingkungan berada dalam kondisi 'Gelap'?",
+                        svgType: "logic-dark-threshold",
+                        answers: ["> 600", "300 - 600", "<= 300", "Tepat 1023"],
+                        correct: 0, // "> 600"
+                        explanation: "Berdasarkan kode: 'if (ldrStatus > 600)' mengidentifikasi kondisi gelap."
+                    },
+                    {
+                        tag: "Tebak Gambar - Output LED Saat Gelap",
+                        text: "Saat kondisi Gelap (ldrStatus > 600), bagaimana kondisi menyala dari kedua LED?",
+                        svgType: "leds-both-on",
+                        answers: ["LED Hijau mati, LED Biru mati", "LED Hijau hidup, LED Biru mati", "LED Hijau hidup, LED Biru hidup", "LED Hijau mati, LED Biru hidup"],
+                        correct: 2, // "LED Hijau hidup, LED Biru hidup"
+                        explanation: "Saat gelap, kedua LED dipicu ke level HIGH: 'digitalWrite(ledHijauPin, HIGH)' dan 'digitalWrite(ledBiruPin, HIGH)'."
+                    },
+                    {
+                        tag: "Tebak Gambar - Serial Monitor Gelap",
+                        text: "Pernyataan teks apa yang dicetak ke Serial Monitor saat kondisi Gelap?",
+                        svgType: "serial-dark-text",
+                        answers: ["Gelap, Semua LED hidup : ", "Remang2, 1 LED hidup : ", "Terang, LED Mati: ", "LDR Status OK"],
+                        correct: 0,
+                        explanation: "Program memanggil perintah 'Serial.print(\"Gelap, Semua LED hidup : \");' diikuti nilai LDR saat kondisi > 600."
+                    },
+                    {
+                        tag: "Tebak Gambar - Arti Perintah HIGH",
+                        text: "Apa makna dari sintaks 'digitalWrite(ledHijauPin, HIGH)'?",
+                        svgType: "code-write-high",
+                        answers: ["Memberikan tegangan 0V (Mati)", "Memberikan tegangan 5V (Menyala)", "Membaca status pin", "Menghapus memori pin"],
+                        correct: 1, // "Memberikan tegangan 5V"
+                        explanation: "Sinyal HIGH mengalirkan tegangan output sebesar 5 Volt dari pin Arduino untuk menyalakan komponen (LED)."
+                    },
+                    {
+                        tag: "Tebak Gambar - Kasus Nilai LDR 750",
+                        text: "Jika sensor LDR membaca nilai sebesar '750', manakah blok logika di bawah ini yang akan aktif?",
+                        svgType: "logic-flow-750",
+                        answers: ["Kondisi Gelap (> 600)", "Kondisi Remang (300 s.d 600)", "Kondisi Terang (<= 300)", "Semua salah"],
+                        correct: 0,
+                        explanation: "Angka 750 lebih besar dari 600, sehingga memenuhi syarat 'if (ldrStatus > 600)' (Kondisi Gelap)."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Misi 5: Logika Kondisi Remang-Remang",
+                desc: "Pelajari operator logika logika 'AND (&&)' pada rentang nilai menengah (300 s.d. 600).",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Syarat Logika Remang",
+                        text: "Bagaimana penulisan syarat rentang nilai LDR untuk kondisi Remang-Remang di dalam kode?",
+                        svgType: "code-and-operator",
+                        answers: [
+                            "ldrStatus > 300 || ldrStatus <= 600",
+                            "ldrStatus > 300 && ldrStatus <= 600",
+                            "ldrStatus == 300 && ldrStatus == 600",
+                            "ldrStatus < 300 && ldrStatus > 600"
+                        ],
+                        correct: 1, // &&
+                        explanation: "Kita menggunakan operator AND (&&) karena nilai harus secara bersamaan berada di atas 300 DAN kurang dari atau sama dengan 600."
+                    },
+                    {
+                        tag: "Tebak Gambar - Output LED Saat Remang",
+                        text: "Saat kondisi Remang-Remang, manakah LED yang diinstruksikan menyala?",
+                        svgType: "leds-green-on",
+                        answers: ["Hanya LED Biru", "Hanya LED Hijau", "Kedua LED menyala bersamaan", "Semua LED mati"],
+                        correct: 1, // Hanya LED Hijau
+                        explanation: "Sesuai kode: ledHijauPin diset HIGH, sedangkan ledBiruPin diset LOW. Maka hanya LED hijau yang menyala (1 LED hidup)."
+                    },
+                    {
+                        tag: "Tebak Gambar - Serial Monitor Remang",
+                        text: "Teks apa yang akan dicetak di layar Serial Monitor ketika LDR berada di nilai 450?",
+                        svgType: "serial-remang-text",
+                        answers: ["Gelap, Semua LED hidup", "Remang2, 1 LED hidup : ", "Terang, LED Mati", "Sistem Error"],
+                        correct: 1,
+                        explanation: "Angka 450 masuk dalam batas remang-remang, mencetak 'Remang2, 1 LED hidup : ' ke Serial Monitor."
+                    },
+                    {
+                        tag: "Tebak Gambar - Fungsi Operator &&",
+                        text: "Apa maksud lambang operator '&&' dalam logika pemrograman Arduino?",
+                        svgType: "operator-and",
+                        answers: ["Atau (salah satu harus benar)", "Dan (kedua syarat harus terpenuhi)", "Sama dengan", "Bukan / Negasi"],
+                        correct: 1,
+                        explanation: "&& adalah operator logika 'AND' di mana seluruh kondisi yang dihubungkan harus bernilai benar/terpenuhi."
+                    },
+                    {
+                        tag: "Tebak Gambar - Analisis Nilai LDR 300",
+                        text: "Apakah nilai LDR tepat '300' akan masuk ke dalam kategori kondisi Remang-Remang?",
+                        svgType: "logic-check-300",
+                        answers: ["Ya, masuk", "Tidak, masuk kondisi Terang", "Masuk kondisi Gelap", "Sistem tidak mendeteksi"],
+                        correct: 1, // Masuk Terang karena Remang-remang mensyaratkan > 300 (lebih besar dari 300)
+                        explanation: "Karena syarat remang adalah '> 300', maka nilai 300 pas tidak memenuhi. Nilai 300 masuk ke kondisi Terang (<= 300)."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Misi 6: Logika Kondisi Terang",
+                desc: "Analisis kondisi terakhir saat intensitas cahaya lingkungan sangat terang (nilai <= 300).",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Syarat Logika Terang",
+                        text: "Apa syarat operator perbandingan untuk mendeteksi kondisi Terang pada LDR?",
+                        svgType: "logic-bright-threshold",
+                        answers: ["ldrStatus < 300", "ldrStatus <= 300", "ldrStatus >= 300", "ldrStatus > 300"],
+                        correct: 1, // "ldrStatus <= 300"
+                        explanation: "Sesuai modul: 'if (ldrStatus <= 300)' digunakan untuk menguji kondisi Terang."
+                    },
+                    {
+                        tag: "Tebak Gambar - Keadaan LED Saat Terang",
+                        text: "Ketika suasana ruangan menjadi Terang, apa status dari kedua LED?",
+                        svgType: "leds-both-off",
+                        answers: ["Semua LED Mati", "Semua LED Menyala", "LED Hijau Menyala, LED Biru Mati", "LED Hijau Mati, LED Biru Menyala"],
+                        correct: 0, // Semua LED Mati
+                        explanation: "Karena ruangan sudah terang, lampu tidak diperlukan lagi. Kode menset LOW untuk pin LED Hijau dan LED Biru."
+                    },
+                    {
+                        tag: "Tebak Gambar - Serial Monitor Terang",
+                        text: "Pesan apa yang akan dikirimkan ke komputer melalui Serial Monitor saat kondisi Terang?",
+                        svgType: "serial-bright-text",
+                        answers: ["Terang, LED Mati: ", "Gelap, Semua LED hidup : ", "Remang-remang siang", "LDR Mati"],
+                        correct: 0,
+                        explanation: "Perintah 'Serial.print(\"Terang, LED Mati: \");' akan dijalankan untuk memberi info kondisi terang."
+                    },
+                    {
+                        tag: "Tebak Gambar - Arti Sinyal LOW",
+                        text: "Apa yang terjadi pada komponen LED jika kita memberikan perintah 'digitalWrite(pin, LOW)'?",
+                        svgType: "code-write-low",
+                        answers: ["LED akan berkedip", "LED mati (tegangan 0V)", "LED meredup setengah cahaya", "LED menyala terang"],
+                        correct: 1,
+                        explanation: "Sinyal LOW mematikan aliran listrik (0 Volt) sehingga LED mati."
+                    },
+                    {
+                        tag: "Tebak Gambar - Simulasi Nilai LDR 150",
+                        text: "Jika sensor LDR diletakkan langsung di bawah lampu senter terang sehingga bernilai '150', apa status LED?",
+                        svgType: "logic-flow-150",
+                        answers: ["Hijau ON, Biru ON", "Hijau ON, Biru OFF", "Hijau OFF, Biru OFF", "Hijau OFF, Biru ON"],
+                        correct: 2, // Semua OFF
+                        explanation: "150 <= 300, maka masuk kondisi Terang di mana kedua LED (Hijau & Biru) dimatikan (OFF)."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "Misi 7: Kesimpulan & Pengiriman Tugas",
+                desc: "Uji pemahaman teoritis menyeluruh serta persiapan pelaporan email tugas ke guru/dosen pengajar.",
+                xpReward: 500,
+                questions: [
+                    {
+                        tag: "Tebak Gambar - Tabel Logika",
+                        text: "Sesuai tabel kesimpulan logika, pada kondisi apakah LED Biru akan menyala (ON)?",
+                        svgType: "table-summary-blue",
+                        answers: ["Hanya saat kondisi Gelap", "Saat Gelap dan Remang", "Hanya saat Terang", "Setiap saat"],
+                        correct: 0, // Hanya saat Gelap
+                        explanation: "LED Biru hanya diset HIGH (ON) pada kondisi Gelap (> 600). Pada kondisi Remang dan Terang, LED Biru selalu OFF."
+                    },
+                    {
+                        tag: "Tebak Gambar - Tabel Logika Hijau",
+                        text: "Berdasarkan tabel rangkuman, pada kondisi apa saja LED Hijau berstatus menyala (ON)?",
+                        svgType: "table-summary-green",
+                        answers: ["Hanya saat Terang", "Saat Gelap dan Remang-remang", "Hanya saat Gelap", "Selalu mati"],
+                        correct: 1, // Gelap dan Remang
+                        explanation: "LED Hijau berstatus ON saat Gelap (> 600) dan juga saat Remang-remang (300 - 600). LED Hijau baru OFF saat Terang."
+                    },
+                    {
+                        tag: "Tebak Gambar - Fungsi Edukatif",
+                        text: "Manakah di bawah ini yang BUKAN merupakan fungsi edukatif utama dari pembuatan project simulasi LDR ini?",
+                        svgType: "diagram-education",
+                        answers: ["Belajar logika kondisi IF", "Belajar pembacaan sensor analog LDR", "Mempelajari instalasi kabel listrik AC tegangan tinggi", "Mengontrol LED otomatis berdasarkan cahaya"],
+                        correct: 2, // Listrik AC tegangan tinggi
+                        explanation: "Simulasi Arduino ini bekerja pada sistem DC tegangan rendah (5V), bukan listrik AC tegangan tinggi."
+                    },
+                    {
+                        tag: "Tebak Gambar - Alamat Email Guru",
+                        text: "Ke alamat email manakah tugas pelaporan link project Wokwi ini harus dikirimkan sesuai instruksi?",
+                        svgType: "email-target",
+                        answers: ["id.imanda.fachruddin@gmail.com", "imanda.arduino@gmail.com", "tugas.wokwi.imanda@gmail.com", "fachruddin.praktikum@gmail.com"],
+                        correct: 0,
+                        explanation: "Pada halaman 6 PDF tertulis jelas alamat pengiriman tugas adalah 'id.imanda.fachruddin@gmail.com'."
+                    },
+                    {
+                        tag: "Tebak Gambar - Format Subject Email",
+                        text: "Apa subject email yang wajib dituliskan saat mengumpulkan tugas simulasi ini?",
+                        svgType: "email-subject",
+                        answers: ["Tugas Arduino LDR - Nama", "Tugas Projek Arduino dengan Sensor Cahaya LDR", "Laporan Hasil Simulasi Wokwi", "Arduino LDR Quest"],
+                        correct: 1,
+                        explanation: "Berdasarkan halaman 6 PDF, Subject email yang diminta adalah: 'Tugas Projek Arduino dengan Sensor Cahaya LDR'."
+                    }
+                ]
+            }
+        ];
+
+        // State Variabel Game
+        let currentMissionIndex = 0;
+        let currentQuestionIndex = 0;
+        let tempScore = 0; // Skor benar per misi yang sedang dimainkan
+        let selectedAnswerIndex = null;
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = function() {
+            // Tampilkan welcome screen secara default
+            changeScreen('screenWelcome', 'screenWelcome');
+            renderMissionMap();
+        }
+
+        // Navigasi Layar
+        function changeScreen(fromId, toId) {
+            playSound('click');
+            // Sembunyikan semua section main
+            document.getElementById('screenWelcome').classList.add('hidden');
+            document.getElementById('screenRegister').classList.add('hidden');
+            document.getElementById('screenMissionMap').classList.add('hidden');
+            document.getElementById('screenPlay').classList.add('hidden');
+            document.getElementById('screenMissionClear').classList.add('hidden');
+            document.getElementById('screenGameClear').classList.add('hidden');
+
+            // Tampilkan yang dituju
+            document.getElementById(toId).classList.remove('hidden');
+        }
+
+        // Handle Registrasi Form
+        function handleRegister(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('inputName').value.trim();
+            const classInput = document.getElementById('inputClass').value.trim();
+
+            if (nameInput && classInput) {
+                playerData.name = nameInput;
+                playerData.class = classInput;
+
+                // Tampilkan Stats di Header
+                document.getElementById('statName').textContent = playerData.name;
+                document.getElementById('statClass').textContent = playerData.class;
+                document.getElementById('statXp').textContent = playerData.totalXp + " XP";
+                document.getElementById('playerStats').classList.remove('hidden');
+
+                // Lanjut ke Peta Misi
+                renderMissionMap();
+                changeScreen('screenRegister', 'screenMissionMap');
+            }
+        }
+
+        // Render Peta Misi
+        function renderMissionMap() {
+            const grid = document.getElementById('missionGrid');
+            grid.innerHTML = "";
+
+            let completedCount = 0;
+
+            gameMissions.forEach((mission, idx) => {
+                const isCompleted = playerData.completedMissions[mission.id] || false;
+                if (isCompleted) completedCount++;
+
+                // Cek status lock (Misi harus dikerjakan berurutan)
+                const isLocked = idx > 0 && !playerData.completedMissions[gameMissions[idx - 1].id];
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between gap-4 backdrop-blur-md ${
+                    isLocked 
+                        ? 'bg-slate-900/30 border-slate-800/80 opacity-50 cursor-not-allowed' 
+                        : isCompleted
+                            ? 'bg-slate-900/80 border-emerald-500/40 hover:border-emerald-500/60 shadow-lg shadow-emerald-950/20'
+                            : 'bg-slate-900/70 border-indigo-500/30 hover:border-indigo-500/60 hover:scale-[1.01] shadow-xl'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700/60 text-indigo-400">
+                            <i class="fa-solid ${isLocked ? 'fa-lock text-slate-500' : isCompleted ? 'fa-circle-check text-emerald-400' : 'fa-compass text-indigo-400'} text-xl"></i>
+                        </div>
+                        <span class="text-[10px] font-bold ${isCompleted ? 'text-emerald-400 bg-emerald-500/10' : 'text-amber-400 bg-amber-500/10'} px-2.5 py-1 rounded-full uppercase tracking-wider font-game">
+                            ${isCompleted ? 'CLEAR' : '+' + mission.xpReward + ' XP'}
+                        </span>
+                    </div>
+
+                    <div>
+                        <h4 class="font-game text-base text-slate-100 ${isLocked ? 'text-slate-400' : ''}">${mission.title}</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">${mission.desc}</p>
+                    </div>
+
+                    <button 
+                        ${isLocked ? 'disabled' : ''} 
+                        onclick="startMission(${idx})" 
+                        class="w-full py-2.5 rounded-xl font-semibold text-xs flex justify-center items-center gap-2 border transition-all ${
+                            isLocked 
+                                ? 'bg-slate-800/20 border-slate-800 text-slate-500' 
+                                : isCompleted
+                                    ? 'bg-emerald-950/30 border-emerald-500/30 hover:bg-emerald-950/50 text-emerald-300'
+                                    : 'bg-indigo-600 border-indigo-500 hover:bg-indigo-500 text-white shadow-md'
+                        }"
+                    >
+                        ${isLocked ? 'Terkunci (Selesaikan Misi Sebelumnya)' : isCompleted ? 'Main Lagi (Review)' : 'Mulai Misi <i class="fa-solid fa-play"></i>'}
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('completedMissionsCount').textContent = `${completedCount} / 7 Misi Selesai`;
+        }
+
+        // Mulai Misi Tertentu
+        function startMission(missionIdx) {
+            currentMissionIndex = missionIdx;
+            currentQuestionIndex = 0;
+            tempScore = 0;
+            selectedAnswerIndex = null;
+
+            // Update UI Header Kuis
+            const currentMissionObj = gameMissions[currentMissionIndex];
+            document.getElementById('quizMissionNumber').textContent = currentMissionObj.id;
+            document.getElementById('quizMissionName').textContent = currentMissionObj.title.split(': ')[1];
+
+            loadQuestion();
+            changeScreen('screenMissionMap', 'screenPlay');
+        }
+
+        // Muat Soal Berdasarkan Index
+        function loadQuestion() {
+            selectedAnswerIndex = null;
+            const currentMissionObj = gameMissions[currentMissionIndex];
+            const q = currentMissionObj.questions[currentQuestionIndex];
+
+            // Update progress bar & teks
+            const progressPercent = ((currentQuestionIndex + 1) / currentMissionObj.questions.length) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progressPercent}%`;
+            document.getElementById('quizProgressText').textContent = `Soal ${currentQuestionIndex + 1} dari ${currentMissionObj.questions.length}`;
+
+            // Tag & Teks Soal
+            document.getElementById('quizQuestionTag').textContent = q.tag;
+            document.getElementById('quizQuestionText').textContent = q.text;
+
+            // Sembunyikan panel feedback
+            const feedbackPanel = document.getElementById('quizFeedback');
+            feedbackPanel.className = "hidden";
+            feedbackPanel.innerHTML = "";
+
+            // Render Gambar SVG sesuai tipe soal
+            renderSVG(q.svgType);
+
+            // Render Pilihan Jawaban Acak (Dengan mempertahankan indeks aslinya untuk validasi kunci jawaban)
+            const answersContainer = document.getElementById('quizAnswersContainer');
+            answersContainer.innerHTML = "";
+
+            // Buat array pilihan objek agar bisa diacak penampilannya namun tetap tahu indeks aslinya
+            const mappedAnswers = q.answers.map((ans, originalIdx) => {
+                return { text: ans, idx: originalIdx };
+            });
+
+            // Lakukan pengacakan sederhana
+            const shuffledAnswers = [...mappedAnswers].sort(() => Math.random() - 0.5);
+
+            shuffledAnswers.forEach((ansObj, viewIdx) => {
+                const label = String.fromCharCode(65 + viewIdx); // A, B, C, D
+                
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3.5 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 hover:border-slate-600 rounded-xl transition-all duration-150 flex items-center gap-3.5 group";
+                btn.onclick = () => selectAnswer(ansObj.idx, btn);
+                btn.id = `btn-option-${ansObj.idx}`;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 group-hover:text-white flex items-center justify-center text-xs font-bold font-game transition-all">
+                        ${label}
+                    </span>
+                    <span class="text-xs md:text-sm text-slate-200 group-hover:text-white">${ansObj.text}</span>
+                `;
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        // Aksi Klik Pilihan Jawaban
+        function selectAnswer(ansIdx, clickedBtn) {
+            if (selectedAnswerIndex !== null) return; // Mencegah klik ganda sebelum ganti soal
+            
+            selectedAnswerIndex = ansIdx;
+            const currentMissionObj = gameMissions[currentMissionIndex];
+            const q = currentMissionObj.questions[currentQuestionIndex];
+            const isCorrect = (ansIdx === q.correct);
+
+            // Audio feedback
+            if (isCorrect) {
+                tempScore++;
+                playSound('success');
+            } else {
+                playSound('fail');
+            }
+
+            // Highlight tombol pilihan
+            const answersContainer = document.getElementById('quizAnswersContainer');
+            const allButtons = answersContainer.querySelectorAll('button');
+
+            // Nonaktifkan semua klik tombol
+            allButtons.forEach(btn => btn.disabled = true);
+
+            // Warnai hijau untuk yang benar, merah untuk yang dipilih salah
+            const correctBtn = document.getElementById(`btn-option-${q.correct}`);
+            if (correctBtn) {
+                correctBtn.classList.remove('bg-slate-800/80', 'border-slate-700');
+                correctBtn.classList.add('bg-emerald-950/40', 'border-emerald-500/80', 'text-emerald-200');
+                const badge = correctBtn.querySelector('span:first-child');
+                badge.className = "w-7 h-7 rounded-lg bg-emerald-500 text-slate-900 flex items-center justify-center text-xs font-bold font-game";
+                badge.innerHTML = `<i class="fa-solid fa-check"></i>`;
+            }
+
+            if (!isCorrect) {
+                clickedBtn.classList.remove('bg-slate-800/80', 'border-slate-700');
+                clickedBtn.classList.add('bg-rose-950/40', 'border-rose-500/80', 'text-rose-200');
+                const badge = clickedBtn.querySelector('span:first-child');
+                badge.className = "w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center text-xs font-bold font-game";
+                badge.innerHTML = `<i class="fa-solid fa-xmark"></i>`;
+            }
+
+            // Tampilkan Panel Penjelasan & Tombol Lanjut
+            const feedbackPanel = document.getElementById('quizFeedback');
+            feedbackPanel.classList.remove('hidden');
+            feedbackPanel.className = `p-4 rounded-xl border mt-3 text-xs md:text-sm flex flex-col gap-3 ${
+                isCorrect 
+                    ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-300' 
+                    : 'bg-rose-950/10 border-rose-500/20 text-slate-300'
+            }`;
+
+            const isLastQuestion = (currentQuestionIndex === currentMissionObj.questions.length - 1);
+            
+            feedbackPanel.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="text-base ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                        <i class="fa-solid ${isCorrect ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i>
+                    </span>
+                    <div>
+                        <p class="font-semibold text-slate-200">${isCorrect ? 'Jawaban Benar!' : 'Jawaban Kurang Tepat'}</p>
+                        <p class="mt-1 leading-relaxed text-[11px] md:text-xs text-slate-400">${q.explanation}</p>
+                    </div>
+                </div>
+                <div class="flex justify-end mt-1">
+                    <button onclick="nextQuestion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-game rounded-lg shadow transition-all flex items-center gap-1.5">
+                        ${isLastQuestion ? 'Selesaikan Misi' : 'Soal Berikutnya'} <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Lanjut ke Pertanyaan Berikutnya atau Selesaikan Misi
+        function nextQuestion() {
+            playSound('click');
+            const currentMissionObj = gameMissions[currentMissionIndex];
+            
+            if (currentQuestionIndex < currentMissionObj.questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                // Selesaikan Misi
+                finishMission();
+            }
+        }
+
+        // Finish Misi & Tampilkan Hasil Performa Misi
+        function finishMission() {
+            const currentMissionObj = gameMissions[currentMissionIndex];
+            
+            // Simpan status sukses
+            playerData.completedMissions[currentMissionObj.id] = true;
+            
+            // Tambahkan XP (Sesuai rasio skor benar)
+            const ratio = tempScore / currentMissionObj.questions.length;
+            const xpGained = Math.round(currentMissionObj.xpReward * ratio);
+            playerData.totalXp += xpGained;
+
+            // Update stats visual
+            document.getElementById('statXp').textContent = playerData.totalXp + " XP";
+
+            // Update Layar Clear
+            document.getElementById('clearMissionTitle').textContent = `${currentMissionObj.title}`;
+            document.getElementById('clearScore').textContent = `${tempScore} / ${currentMissionObj.questions.length}`;
+            document.getElementById('clearXp').textContent = `+${xpGained} XP`;
+
+            // Atur tombol aksi berikutnya (Misi berikut atau game clear)
+            const isAllCompleted = gameMissions.every(m => playerData.completedMissions[m.id]);
+            const btnNext = document.getElementById('btnNextAction');
+
+            if (isAllCompleted) {
+                btnNext.innerHTML = `Selesaikan Petualangan <i class="fa-solid fa-trophy text-amber-300"></i>`;
+                btnNext.onclick = () => showGameClearScreen();
+            } else {
+                btnNext.innerHTML = `Misi Berikutnya <i class="fa-solid fa-forward"></i>`;
+                btnNext.onclick = () => {
+                    const nextIdx = currentMissionIndex + 1;
+                    if (nextIdx < gameMissions.length) {
+                        startMission(nextIdx);
+                    } else {
+                        showGameClearScreen();
+                    }
+                };
+            }
+
+            playSound('clear');
+            changeScreen('screenPlay', 'screenMissionClear');
+        }
+
+        // Tampilkan layar kemenangan akhir (Game Clear)
+        function showGameClearScreen() {
+            playSound('clear');
+            
+            document.getElementById('finalPlayerName').textContent = playerData.name;
+            document.getElementById('finalPlayerClass').textContent = playerData.class;
+            document.getElementById('finalPlayerXp').textContent = playerData.totalXp + " XP";
+
+            changeScreen('screenMissionClear', 'screenGameClear');
+        }
+
+        // Regenerasi game ke kondisi awal
+        function resetGame() {
+            playerData.totalXp = 0;
+            playerData.completedMissions = {};
+            currentMissionIndex = 0;
+            currentQuestionIndex = 0;
+            tempScore = 0;
+
+            document.getElementById('inputName').value = "";
+            document.getElementById('inputClass').value = "";
+            document.getElementById('finalWokwiLink').value = "";
+            document.getElementById('playerStats').classList.add('hidden');
+
+            changeScreen('screenGameClear', 'screenRegister');
+        }
+
+        // Kembali ke peta misi tengah jalan
+        function quitToMap() {
+            renderMissionMap();
+            changeScreen('screenPlay', 'screenMissionMap');
+        }
+
+        function goToMissionMap() {
+            renderMissionMap();
+            changeScreen('screenMissionClear', 'screenMissionMap');
+        }
+
+        // Menghubungkan fungsi aksi dinamis berikutnya
+        function nextMissionAction() {
+            // Ditangani secara dinamis di finishMission()
+        }
+
+        // Membuat format email pengumpulan tugas otomatis ke gmail (menggunakan mailto)
+        function generateReportEmail() {
+            const emailTarget = "id.imanda.fachruddin@gmail.com";
+            const subject = "Tugas Projek Arduino dengan Sensor Cahaya LDR";
+            const wokwiLink = document.getElementById('finalWokwiLink').value.trim() || "https://wokwi.com/... (Harap lengkapi link wokwi kamu!)";
+
+            const emailBody = `Yth. Bpk/Ibu Guru Pengajar,
+
+Berikut adalah laporan hasil penyelesaian game kuis edukatif dan tautan proyek simulasi Arduino Sensor Cahaya LDR yang telah saya selesaikan di Wokwi.
+
+IDENTITAS MAHASISWA/SISWA:
+======================================
+Nama  : ${playerData.name}
+Kelas : ${playerData.class}
+======================================
+
+DETAIL PENCAPAIAN GAME KUIS:
+- Skor XP Terkumpul : ${playerData.totalXp} XP dari 7 Misi Belajar
+- Status Misi : 7 dari 7 Misi Selesai (100% Selesai)
+
+LINK PROJECT SIMULASI ARDUINO (WOKWI):
+${wokwiLink}
+
+Terima kasih atas bimbingan praktikum simulasi Arduino ini.
+
+Hormat saya,
+${playerData.name}`;
+
+            const mailtoUrl = `mailto:${emailTarget}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+            window.open(mailtoUrl, '_blank');
+        }
+
+        // RENDER GAMBAR SVG DINAMIS SEBAGAI TEBAK GAMBAR
+        // Di sini kita membuat diagram grafis murni berbasis kode SVG agar interaktif dan hemat ruang.
+        function renderSVG(type) {
+            const container = document.getElementById('svgContainer');
+            let svgContent = "";
+
+            // Style dasar untuk animasi kedipan LED, dsb.
+            const svgStyles = `
+                <style>
+                    .led-glow-green { animation: pulseGreen 1.5s infinite alternate; }
+                    .led-glow-blue { animation: pulseBlue 1.5s infinite alternate; }
+                    .bounce-icon { animation: bounceIcon 2s infinite ease-in-out; }
+                    @keyframes pulseGreen {
+                        0% { fill: #059669; filter: drop-shadow(0 0 1px #059669); }
+                        100% { fill: #34d399; filter: drop-shadow(0 0 10px #10b981); }
+                    }
+                    @keyframes pulseBlue {
+                        0% { fill: #2563eb; filter: drop-shadow(0 0 1px #2563eb); }
+                        100% { fill: #60a5fa; filter: drop-shadow(0 0 10px #3b82f6); }
+                    }
+                    @keyframes bounceIcon {
+                        0%, 100% { transform: translateY(0); }
+                        50% { transform: translateY(-5px); }
+                    }
+                </style>
+            `;
+
+            switch(type) {
+                // MISI 1
+                case "circuit-led-green":
+                    svgContent = `
+                        <svg viewBox="0 0 200 200" width="100%" height="100%" class="max-h-[180px]">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="180" rx="15" fill="#1e293b" stroke="#334155" stroke-width="3" />
+                            <!-- Board Arduino representasi -->
+                            <rect x="30" y="110" width="140" height="70" rx="8" fill="#1d4ed8" />
+                            <text x="100" y="130" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">ARDUINO UNO</text>
+                            
+                            <!-- Header Pin D11 D10 -->
+                            <rect x="50" y="110" width="10" height="12" fill="#0f172a" />
+                            <rect x="70" y="110" width="10" height="12" fill="#0f172a" />
+                            <text x="55" y="105" fill="#94a3b8" font-size="8" text-anchor="middle">11</text>
+                            <text x="75" y="105" fill="#94a3b8" font-size="8" text-anchor="middle">10</text>
+                            
+                            <!-- LED HIJAU -->
+                            <circle cx="55" cy="50" r="14" fill="#10b981" class="led-glow-green" stroke="#047857" stroke-width="2" />
+                            <rect x="53" y="64" width="4" height="20" fill="#94a3b8" />
+                            
+                            <!-- Kabel Penghubung Hijau (Pin 11 ke LED Hijau) -->
+                            <path d="M 55 110 L 55 84" fill="none" stroke="#10b981" stroke-width="3" />
+                            
+                            <!-- Tanda Tanya penunjuk -->
+                            <circle cx="100" cy="80" r="12" fill="#eab308" />
+                            <text x="100" y="84" fill="#000" font-weight="bold" font-size="12" text-anchor="middle">?</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "circuit-led-blue":
+                    svgContent = `
+                        <svg viewBox="0 0 200 200" width="100%" height="100%" class="max-h-[180px]">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="180" rx="15" fill="#1e293b" stroke="#334155" stroke-width="3" />
+                            <!-- Board Arduino -->
+                            <rect x="30" y="110" width="140" height="70" rx="8" fill="#1d4ed8" />
+                            <text x="100" y="130" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">ARDUINO UNO</text>
+                            
+                            <!-- Pin 10 -->
+                            <rect x="70" y="110" width="10" height="12" fill="#0f172a" />
+                            <text x="75" y="105" fill="#f43f5e" font-size="10" font-weight="bold" text-anchor="middle">?</text>
+                            
+                            <!-- LED BIRU -->
+                            <circle cx="75" cy="50" r="14" fill="#3b82f6" class="led-glow-blue" stroke="#1d4ed8" stroke-width="2" />
+                            <rect x="73" y="64" width="4" height="20" fill="#94a3b8" />
+                            
+                            <!-- Jalur kabel biru -->
+                            <path d="M 75 110 L 75 84" fill="none" stroke="#3b82f6" stroke-width="3" />
+                        </svg>
+                    `;
+                    break;
+
+                case "circuit-ldr":
+                    svgContent = `
+                        <svg viewBox="0 0 200 200" width="100%" height="100%" class="max-h-[180px]">
+                            <rect x="10" y="10" width="180" height="180" rx="15" fill="#1e293b" stroke="#334155" stroke-width="3" />
+                            
+                            <!-- Modul LDR -->
+                            <rect x="30" y="30" width="60" height="80" rx="6" fill="#1e1b4b" stroke="#4338ca" stroke-width="2" />
+                            <circle cx="60" cy="50" r="12" fill="#f43f5e" />
+                            <!-- Pola resistor pada LDR -->
+                            <path d="M 50 50 Q 55 42 60 50 T 70 50" fill="none" stroke="#fff" stroke-width="2" />
+                            
+                            <!-- Label Pin Modul -->
+                            <text x="60" y="100" fill="#a5b4fc" font-size="8" text-anchor="middle">AO GND VCC</text>
+                            
+                            <!-- Papan Arduino UNO (Analog In Area) -->
+                            <rect x="110" y="110" width="70" height="70" rx="6" fill="#1d4ed8" />
+                            <text x="145" y="130" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">ANALOG IN</text>
+                            
+                            <!-- Header Pin A0 -->
+                            <rect x="120" y="110" width="12" height="10" fill="#0f172a" />
+                            <text x="126" y="105" fill="#e2e8f0" font-size="8" font-weight="bold" text-anchor="middle">A0</text>
+                            
+                            <!-- Kabel Hijau Penyalur Sinyal LDR -->
+                            <path d="M 45 110 L 45 140 L 126 140 L 126 120" fill="none" stroke="#10b981" stroke-width="3" />
+                            <circle cx="126" cy="140" r="4" fill="#fbbf24" />
+                        </svg>
+                    `;
+                    break;
+
+                case "resistor":
+                    svgContent = `
+                        <svg viewBox="0 0 200 100" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="80" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- Kawat Resistor -->
+                            <line x1="20" y1="50" x2="180" y2="50" stroke="#94a3b8" stroke-width="3" />
+                            <!-- Badan Resistor -->
+                            <rect x="60" y="35" width="80" height="30" rx="8" fill="#e2e8f0" />
+                            <!-- Gelang Warna Resistor (Coklat, Hitam, Merah, Emas) -->
+                            <rect x="75" y="35" width="6" height="30" fill="#78350f" />
+                            <rect x="90" y="35" width="6" height="30" fill="#000" />
+                            <rect x="105" y="35" width="6" height="30" fill="#dc2626" />
+                            <rect x="125" y="35" width="6" height="30" fill="#fbbf24" />
+                            
+                            <text x="100" y="25" fill="#cbd5e1" font-size="10" text-anchor="middle" font-weight="bold">Fungsi: Membatasi Arus LED</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "circuit-gnd":
+                    svgContent = `
+                        <svg viewBox="0 0 200 200" width="100%" height="100%" class="max-h-[180px]">
+                            <rect x="10" y="10" width="180" height="180" rx="15" fill="#1e293b" stroke="#334155" stroke-width="3" />
+                            
+                            <!-- Simbol Ground Elektrikal -->
+                            <line x1="100" y1="40" x2="100" y2="120" stroke="#f43f5e" stroke-width="3" />
+                            <line x1="60" y1="120" x2="140" y2="120" stroke="#f43f5e" stroke-width="4" />
+                            <line x1="75" y1="135" x2="125" y2="135" stroke="#f43f5e" stroke-width="4" />
+                            <line x1="90" y1="150" x2="110" y2="150" stroke="#f43f5e" stroke-width="4" />
+                            
+                            <text x="100" y="30" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Nama Terminal?</text>
+                            <rect x="40" y="160" width="120" height="25" rx="5" fill="#0f172a" />
+                            <text x="100" y="176" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">Tegangan Rujukan 0 Volt</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 2
+                case "code-serial":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="30" fill="#38bdf8" font-family="monospace" font-size="11">void setup() {</text>
+                            <text x="35" y="55" fill="#f43f5e" font-family="monospace" font-size="12" font-weight="bold">  Serial.begin(<tspan fill="#eab308">9600</tspan>);</text>
+                            <text x="35" y="75" fill="#38bdf8" font-family="monospace" font-size="11">  pinMode(ledHijauPin, OUTPUT);</text>
+                            <text x="15" y="95" fill="#38bdf8" font-family="monospace" font-size="11">}</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "code-pinmode-ldr":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="30" fill="#64748b" font-family="monospace" font-size="10">// Inisialisasi LDR sebagai Masukan</text>
+                            <text x="15" y="55" fill="#38bdf8" font-family="monospace" font-size="11">void setup() {</text>
+                            <text x="30" y="80" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">  pinMode(ldrPin, <tspan fill="#f43f5e">INPUT</tspan>);</text>
+                            <text x="15" y="105" fill="#38bdf8" font-family="monospace" font-size="11">}</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "code-pinmode-led":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="35" fill="#38bdf8" font-family="monospace" font-size="11">void setup() {</text>
+                            <text x="30" y="60" fill="#34d399" font-family="monospace" font-size="11">  pinMode(ledHijauPin, <tspan fill="#3b82f6">OUTPUT</tspan>);</text>
+                            <text x="30" y="80" fill="#34d399" font-family="monospace" font-size="11">  pinMode(ledBiruPin, <tspan fill="#3b82f6">OUTPUT</tspan>);</text>
+                            <text x="15" y="105" fill="#38bdf8" font-family="monospace" font-size="11">}</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-setup":
+                    svgContent = `
+                        <svg viewBox="0 0 200 200" width="100%" height="100%" class="max-h-[180px]">
+                            <rect x="10" y="10" width="180" height="180" rx="15" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Alur Eksekusi -->
+                            <rect x="40" y="30" width="120" height="35" rx="8" fill="#ef4444" />
+                            <text x="100" y="52" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Power ON / Reset</text>
+                            
+                            <path d="M 100 65 L 100 90" fill="none" stroke="#fff" stroke-width="2" marker-end="url(#arrow)" />
+                            
+                            <!-- Setup Box -->
+                            <rect x="30" y="90" width="140" height="40" rx="8" fill="#3b82f6" stroke="#60a5fa" stroke-width="2" />
+                            <text x="100" y="110" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">void setup()</text>
+                            <text x="100" y="124" fill="#e0f2fe" font-size="9" text-anchor="middle">Dijalankan Berapa Kali?</text>
+                            
+                            <!-- Info -->
+                            <circle cx="100" cy="165" r="14" fill="#fbbf24" />
+                            <text x="100" y="169" fill="#000" font-size="11" font-weight="bold" text-anchor="middle">1x</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-serial-monitor":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Layar Monitor -->
+                            <rect x="30" y="25" width="140" height="75" rx="5" fill="#1e293b" stroke="#475569" stroke-width="2" />
+                            <!-- Header Monitor -->
+                            <rect x="30" y="25" width="140" height="15" rx="2" fill="#475569" />
+                            <text x="100" y="36" fill="#fff" font-size="8" text-anchor="middle" font-family="sans-serif">Serial Monitor (9600 Baud)</text>
+                            
+                            <!-- Teks simulasi -->
+                            <text x="40" y="60" fill="#10b981" font-family="monospace" font-size="8">Gelap, Semua LED hidup: 780</text>
+                            <text x="40" y="75" fill="#10b981" font-family="monospace" font-size="8">Remang2, 1 LED hidup : 450</text>
+                            <text x="40" y="90" fill="#10b981" font-family="monospace" font-size="8">Terang, LED Mati: 210</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 3
+                case "code-analogread":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="30" fill="#38bdf8" font-family="monospace" font-size="11">void loop() {</text>
+                            <text x="30" y="60" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">  int status = <tspan fill="#f43f5e">analogRead</tspan>(A0);</text>
+                            <text x="15" y="90" fill="#38bdf8" font-family="monospace" font-size="11">}</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-adc-range":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Slider Analog -->
+                            <line x1="30" y1="75" x2="170" y2="75" stroke="#475569" stroke-width="6" stroke-linecap="round" />
+                            <circle cx="100" cy="75" r="12" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+                            
+                            <text x="30" y="110" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">0</text>
+                            <text x="100" y="45" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Rentang Resolusi ADC?</text>
+                            <text x="170" y="110" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">1023</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-sun":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- Sun Icon -->
+                            <circle cx="100" cy="70" r="22" fill="#f59e0b" class="bounce-icon" />
+                            <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+                                <line x1="100" y1="30" x2="100" y2="40" />
+                                <line x1="100" y1="100" x2="100" y2="110" />
+                                <line x1="60" y1="70" x2="70" y2="70" />
+                                <line x1="130" y1="70" x2="140" y2="70" />
+                            </g>
+                            <text x="100" y="130" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">Sangat Terang = Nilai Rendah (~0)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-moon":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- Bulan sabit -->
+                            <path d="M120 40 A30 30 0 1 0 120 100 A24 24 0 1 1 120 40 Z" fill="#e2e8f0" class="bounce-icon" />
+                            <text x="100" y="130" fill="#f43f5e" font-size="11" font-weight="bold" text-anchor="middle">Sangat Gelap = Nilai Tinggi (~1023)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "code-variable":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <!-- Variabel -->
+                            <text x="15" y="45" fill="#f43f5e" font-family="monospace" font-size="14" font-weight="bold">int <tspan fill="#38bdf8">ldrStatus</tspan>;</text>
+                            <text x="15" y="70" fill="#64748b" font-family="monospace" font-size="9">// Menyimpan data bilangan bulat (0-1023)</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 4
+                case "logic-dark-threshold":
+                    svgContent = `
+                        <svg viewBox="0 0 200 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="190" height="110" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="35" fill="#94a3b8" font-size="11" text-anchor="middle">KONDISI GELAP</text>
+                            <text x="100" y="70" fill="#fbbf24" font-size="18" font-weight="bold" text-anchor="middle" font-family="monospace">ldrStatus &gt; 600</text>
+                            <text x="100" y="95" fill="#34d399" font-size="10" text-anchor="middle">Semua LED Menyala (HIGH)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "leds-both-on":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- LED HIJAU (ON) -->
+                            <circle cx="65" cy="60" r="18" fill="#10b981" class="led-glow-green" />
+                            <text x="65" y="100" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">Hijau: ON</text>
+                            
+                            <!-- LED BIRU (ON) -->
+                            <circle cx="135" cy="60" r="18" fill="#3b82f6" class="led-glow-blue" />
+                            <text x="135" y="100" fill="#3b82f6" font-size="10" font-weight="bold" text-anchor="middle">Biru: ON</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "serial-dark-text":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="35" fill="#fbbf24" font-family="monospace" font-size="11">Serial.print("Gelap, Semua LED...");</text>
+                            <text x="15" y="60" fill="#fbbf24" font-family="monospace" font-size="11">Serial.println(ldrStatus);</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "code-write-high":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="45" fill="#38bdf8" font-family="monospace" font-size="12">digitalWrite(pin, <tspan fill="#f43f5e" font-weight="bold">HIGH</tspan>);</text>
+                            <text x="15" y="70" fill="#64748b" font-family="monospace" font-size="9">// Memberikan tegangan maksimal (5V)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "logic-flow-750":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="35" fill="#fff" font-size="12" text-anchor="middle">Nilai LDR = 750</text>
+                            
+                            <!-- Decision block -->
+                            <rect x="40" y="55" width="120" height="30" rx="5" fill="#10b981" />
+                            <text x="100" y="74" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">750 &gt; 600 ? (YA)</text>
+                            
+                            <text x="100" y="115" fill="#10b981" font-size="10" text-anchor="middle">Hasil: Masuk Kondisi Gelap</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 5
+                case "code-and-operator":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="35" fill="#38bdf8" font-family="monospace" font-size="11">if (ldrStatus &gt; 300 <tspan fill="#f43f5e" font-weight="bold">&amp;&amp;</tspan> ... )</text>
+                            <text x="30" y="65" fill="#10b981" font-family="monospace" font-size="11">// Kondisi Remang-Remang</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "leds-green-on":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- LED HIJAU (ON) -->
+                            <circle cx="65" cy="60" r="18" fill="#10b981" class="led-glow-green" />
+                            <text x="65" y="100" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">Hijau: ON</text>
+                            
+                            <!-- LED BIRU (OFF) -->
+                            <circle cx="135" cy="60" r="18" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="135" y="100" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">Biru: OFF</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "serial-remang-text":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="45" fill="#a5b4fc" font-family="monospace" font-size="12">Serial.print(<tspan fill="#fbbf24">"Remang2, ..."</tspan>);</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "operator-and":
+                    svgContent = `
+                        <svg viewBox="0 0 200 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="190" height="90" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="45" fill="#f43f5e" font-size="28" font-weight="bold" text-anchor="middle" font-family="monospace">&amp;&amp;</text>
+                            <text x="100" y="75" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Operator Logika: AND</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "logic-check-300":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="35" fill="#fff" font-size="12" text-anchor="middle">Nilai LDR = 300</text>
+                            <!-- Rumus Remang -->
+                            <text x="100" y="65" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">300 &gt; 300 &amp;&amp; 300 &lt;= 600</text>
+                            <rect x="40" y="85" width="120" height="25" rx="5" fill="#ef4444" />
+                            <text x="100" y="101" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">FALSE (Salah)</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 6
+                case "logic-bright-threshold":
+                    svgContent = `
+                        <svg viewBox="0 0 200 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="190" height="110" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="35" fill="#38bdf8" font-size="11" text-anchor="middle">KONDISI TERANG</text>
+                            <text x="100" y="70" fill="#fbbf24" font-size="18" font-weight="bold" text-anchor="middle" font-family="monospace">ldrStatus &lt;= 300</text>
+                            <text x="100" y="95" fill="#ef4444" font-size="10" text-anchor="middle">Semua LED Mati (LOW)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "leds-both-off":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- LED HIJAU (OFF) -->
+                            <circle cx="65" cy="60" r="18" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="65" y="100" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">Hijau: OFF</text>
+                            
+                            <!-- LED BIRU (OFF) -->
+                            <circle cx="135" cy="60" r="18" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="135" y="100" fill="#64748b" font-size="10" font-weight="bold" text-anchor="middle">Biru: OFF</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "serial-bright-text":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="45" fill="#38bdf8" font-family="monospace" font-size="11">Serial.print(<tspan fill="#ef4444">"Terang, LED Mati: "</tspan>);</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "code-write-low":
+                    svgContent = `
+                        <svg viewBox="0 0 220 100" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="90" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="2" />
+                            <text x="15" y="45" fill="#38bdf8" font-family="monospace" font-size="12">digitalWrite(pin, <tspan fill="#ef4444" font-weight="bold">LOW</tspan>);</text>
+                            <text x="15" y="70" fill="#64748b" font-family="monospace" font-size="9">// Arus dimatikan (Tegangan 0V)</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "logic-flow-150":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="100" y="35" fill="#fff" font-size="12" text-anchor="middle">Nilai LDR = 150</text>
+                            
+                            <!-- Decision block -->
+                            <rect x="40" y="55" width="120" height="30" rx="5" fill="#3b82f6" />
+                            <text x="100" y="74" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">150 &lt;= 300 ? (YA)</text>
+                            
+                            <text x="100" y="115" fill="#10b981" font-size="10" text-anchor="middle">Hasil: Masuk Kondisi Terang</text>
+                        </svg>
+                    `;
+                    break;
+
+                // MISI 7
+                case "table-summary-blue":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <!-- Header Tabel -->
+                            <rect x="15" y="15" width="190" height="20" fill="#334155" />
+                            <text x="25" y="28" fill="#fff" font-size="8" font-weight="bold">Kondisi</text>
+                            <text x="100" y="28" fill="#fff" font-size="8" font-weight="bold">Nilai LDR</text>
+                            <text x="170" y="28" fill="#fff" font-size="8" font-weight="bold">LED Biru</text>
+                            
+                            <!-- Row 1 (Gelap) -->
+                            <text x="25" y="55" fill="#e2e8f0" font-size="8">Gelap</text>
+                            <text x="100" y="55" fill="#e2e8f0" font-size="8">&gt; 600</text>
+                            <text x="170" y="55" fill="#34d399" font-size="8" font-weight="bold">ON</text>
+                            
+                            <!-- Row 2 (Remang) -->
+                            <text x="25" y="75" fill="#e2e8f0" font-size="8">Remang</text>
+                            <text x="100" y="75" fill="#e2e8f0" font-size="8">300-600</text>
+                            <text x="170" y="75" fill="#ef4444" font-size="8" font-weight="bold">OFF</text>
+                            
+                            <!-- Row 3 (Terang) -->
+                            <text x="25" y="95" fill="#e2e8f0" font-size="8">Terang</text>
+                            <text x="100" y="95" fill="#e2e8f0" font-size="8">&lt;= 300</text>
+                            <text x="170" y="95" fill="#ef4444" font-size="8" font-weight="bold">OFF</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "table-summary-green":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <!-- Header Tabel -->
+                            <rect x="15" y="15" width="190" height="20" fill="#334155" />
+                            <text x="25" y="28" fill="#fff" font-size="8" font-weight="bold">Kondisi</text>
+                            <text x="100" y="28" fill="#fff" font-size="8" font-weight="bold">Nilai LDR</text>
+                            <text x="165" y="28" fill="#fff" font-size="8" font-weight="bold">LED Hijau</text>
+                            
+                            <!-- Row 1 -->
+                            <text x="25" y="55" fill="#e2e8f0" font-size="8">Gelap</text>
+                            <text x="100" y="55" fill="#e2e8f0" font-size="8">&gt; 600</text>
+                            <text x="165" y="55" fill="#34d399" font-size="8" font-weight="bold">ON</text>
+                            
+                            <!-- Row 2 -->
+                            <text x="25" y="75" fill="#e2e8f0" font-size="8">Remang</text>
+                            <text x="100" y="75" fill="#e2e8f0" font-size="8">300-600</text>
+                            <text x="165" y="75" fill="#34d399" font-size="8" font-weight="bold">ON</text>
+                            
+                            <!-- Row 3 -->
+                            <text x="25" y="95" fill="#e2e8f0" font-size="8">Terang</text>
+                            <text x="100" y="95" fill="#e2e8f0" font-size="8">&lt;= 300</text>
+                            <text x="165" y="95" fill="#ef4444" font-size="8" font-weight="bold">OFF</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "diagram-education":
+                    svgContent = `
+                        <svg viewBox="0 0 200 150" width="100%" height="100%">
+                            ${svgStyles}
+                            <rect x="10" y="10" width="180" height="130" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2" />
+                            <!-- Toga Cap -->
+                            <g fill="#10b981" class="bounce-icon">
+                                <path d="M 100 30 L 160 55 L 100 80 L 40 55 Z" />
+                                <rect x="70" y="68" width="60" height="25" rx="3" />
+                                <path d="M 150 58 L 150 95 L 155 100 L 160 95 L 160 58 Z" fill="#fbbf24" />
+                            </g>
+                            <text x="100" y="125" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Manfaat Edukasi Praktikum</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "email-target":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="15" y="35" fill="#cbd5e1" font-size="11" font-weight="bold">Kepada (To):</text>
+                            <!-- Email -->
+                            <rect x="15" y="50" width="190" height="30" rx="5" fill="#0f172a" stroke="#4338ca" />
+                            <text x="110" y="69" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">id.imanda.fachruddin@gmail.com</text>
+                        </svg>
+                    `;
+                    break;
+
+                case "email-subject":
+                    svgContent = `
+                        <svg viewBox="0 0 220 120" width="100%" height="100%">
+                            <rect x="5" y="5" width="210" height="110" rx="8" fill="#1e293b" stroke="#334155" stroke-width="2" />
+                            <text x="15" y="30" fill="#cbd5e1" font-size="11" font-weight="bold">Subject Email:</text>
+                            <!-- Subject -->
+                            <rect x="15" y="45" width="190" height="50" rx="5" fill="#0f172a" stroke="#fbbf24" />
+                            <text x="110" y="65" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">Tugas Projek Arduino dengan</text>
+                            <text x="110" y="80" fill="#fbbf24" font-size="8" font-weight="bold" text-anchor="middle">Sensor Cahaya LDR</text>
+                        </svg>
+                    `;
+                    break;
+
+                default:
+                    svgContent = `
+                        <svg viewBox="0 0 100 100" width="100%" height="100%">
+                            <circle cx="50" cy="50" r="40" fill="#4338ca" />
+                        </svg>
+                    `;
+            }
+
+            container.innerHTML = svgContent;
+        }
+    </script>
+</body>
+</html>
